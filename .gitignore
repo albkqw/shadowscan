@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local scratch / unrelated files
+s.txt
+photobomb.jpeg
+pipes.jpeg
+new.ipynb
+new.html

@@ -1,0 +1,14 @@
+ShadowScan — Online Python Project Link
+=======================================
+
+Online Project URL:
+<PASTE YOUR REPLIT OR GOOGLE COLAB PUBLIC LINK HERE BEFORE SUBMISSION>
+
+Quick Verification Checklist Before Submission (December 27, 2026):
+1. Upload the project files (main.py, algorithms/, imaging/, tests/) to Replit or Google Colab.
+2. Confirm NO third-party math libraries are installed or imported (Standard Library only).
+3. Run the automated test suite online:
+       python3 -m unittest discover -s tests -v
+4. Run the interactive application online:
+       python3 main.py
+5. Verify the link opens cleanly in a private/incognito window and replace the placeholder URL above.
