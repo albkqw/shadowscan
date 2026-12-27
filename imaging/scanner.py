@@ -9,7 +9,7 @@ from algorithms.matrix_operations import (
     validate_vector,
 )
 
-SUPPORTED_SIZES: tuple[int] = (2, 3)
+SUPPORTED_SIZES: tuple[int, ...] = (2, 3)
 PIXEL_MIN: float = 0.0
 PIXEL_MAX: float = 9.0
 
@@ -156,7 +156,6 @@ def build_scan_matrix(size: int, ray_ids: Sequence[str]) -> list[list[float]]:
             )
         row = [0.0] * unknowns
         indices = catalog[ray_id]["indices"]
-        assert isinstance(indices, tuple)
         for idx in indices:
             row[idx] = 1.0
         matrix.append(row)

@@ -10,6 +10,7 @@ from imaging import (
     compute_mae,
     format_diagnostics,
     format_image,
+    format_number,
     get_preset_rays,
     reconstruct,
     scan,
@@ -205,6 +206,10 @@ class TestImageReconstruction(unittest.TestCase):
 
         rendered = format_image(res["image"], show_ascii=True)
         self.assertIn("ASCII grayscale view", rendered)
+
+        # Small nonzero numbers must not be shown as 0
+        self.assertEqual(format_number(0.00001), "1e-05")
+        self.assertEqual(format_number(2.0), "2")
 
 
 if __name__ == "__main__":

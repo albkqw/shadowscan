@@ -16,7 +16,10 @@ def format_number(value: float, tol: float = 1e-10, decimals: int = 4) -> str:
     if abs(value - nearest_int) <= tol:
         return str(nearest_int)
     formatted = f"{value:.{decimals}f}".rstrip("0").rstrip(".")
-    return "0" if formatted == "-0" else formatted
+    if formatted in ("0", "-0"):
+        # Too small for fixed decimals: show 1e-05 instead of a misleading 0
+        return f"{value:.{decimals}g}"
+    return formatted
 
 
 def format_vector(vector: Sequence[float], tol: float = 1e-10, decimals: int = 4) -> str:
@@ -74,7 +77,7 @@ def format_image(
     ascii_lines.append(border)
 
     return (
-        "Numeric intensities (0–9):\n"
+        "Numeric intensities (0-9):\n"
         + numeric_block
         + "\nASCII grayscale view:\n"
         + "\n".join(ascii_lines)
@@ -126,7 +129,6 @@ def format_diagnostics(
 
     det = result.get("determinant")
     if det is not None:
-        assert isinstance(det, (int, float))
         lines.append(f"Determinant det(S)  : {format_number(det, tol=tol)}")
 
     elapsed_ms = result.get("elapsed_ms")
@@ -147,12 +149,10 @@ def format_diagnostics(
         )
         if result.get("residual_max") is not None:
             res_max = result["residual_max"]
-            assert isinstance(res_max, (int, float))
             lines.append(f"Max residual |Ax-b| : {res_max:.3e}")
     elif status == "out_of_range":
         sol = result["solution"]
         res_max = result["residual_max"]
-        assert isinstance(sol, list) and isinstance(res_max, (int, float))
         lines.append(f"Raw algebraic x     : {format_vector(sol, tol=tol)}")
         lines.append(f"Max residual |Ax-b| : {res_max:.3e}")
         lines.append(
@@ -164,7 +164,6 @@ def format_diagnostics(
         sol = result["solution"]
         img = result["image"]
         res_max = result["residual_max"]
-        assert isinstance(sol, list) and isinstance(img, list) and isinstance(res_max, (int, float))
         lines.append(f"Recovered vector x  : {format_vector(sol, tol=tol)}")
         lines.append(f"Max residual |Ax-b| : {res_max:.3e} (within tolerance)")
         lines.append("\nReconstructed Image:")
@@ -189,7 +188,6 @@ def format_comparison(
     """format a side-by-side comparison of Gaussian elimination and the inverse matrix method"""
     gauss_res = comparison["gauss"]
     inv_res = comparison["inverse"]
-    assert isinstance(gauss_res, dict) and isinstance(inv_res, dict)
 
     lines = [
         "=" * 64,
@@ -213,7 +211,6 @@ def format_comparison(
         return "\n".join(lines)
 
     det = gauss_res["determinant"]
-    assert isinstance(det, (int, float))
     lines.append(f"Determinant det(S)  : {format_number(det, tol=tol)}")
     lines.append("")
     lines.append(
@@ -225,8 +222,6 @@ def format_comparison(
     i_res = inv_res["residual_max"]
     g_ms = gauss_res["elapsed_ms"]
     i_ms = inv_res["elapsed_ms"]
-    assert isinstance(g_res, (int, float)) and isinstance(i_res, (int, float))
-    assert isinstance(g_ms, (int, float)) and isinstance(i_ms, (int, float))
 
     lines.append(f"  {'Status':<24} | {str(gauss_res['status']):<22} | {str(inv_res['status']):<22}")
     lines.append(f"  {'Max residual |Ax - b|':<24} | {g_res:<22.3e} | {i_res:<22.3e}")
@@ -247,12 +242,10 @@ def format_comparison(
 
     if gauss_res["solution"] is not None:
         g_sol = gauss_res["solution"]
-        assert isinstance(g_sol, list)
         lines.append(f"Solution vector x     : {format_vector(g_sol, tol=tol)}")
 
     if gauss_res["image"] is not None:
         g_img = gauss_res["image"]
-        assert isinstance(g_img, list)
         lines.append("\nReconstructed Image:")
         lines.append(format_image(g_img, show_ascii=True, tol=tol))
 

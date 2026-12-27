@@ -8,7 +8,6 @@ from algorithms.gaussian import gaussian_solve
 from algorithms.inverse import matrix_inverse
 from algorithms.matrix_operations import (
     augment_matrix,
-    matrix_multiply,
     matrix_vector_multiply,
     validate_matrix,
     validate_tolerance,
@@ -156,8 +155,7 @@ def reconstruct(
     a unique solution exists, solves ``S * x = c`` via either Gaussian
     elimination (``method='gauss'``) or inverse multiplication
     (``method='inverse'``), validates residuals against all rows of ``A`` and
-    checks pixel intensity bounds without clipping or hiding errors
-
+    checks pixel intensity bounds without clipping or hiding errors.
     """
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise ValueError("size must be a positive integer.")
@@ -178,103 +176,60 @@ def reconstruct(
             f"ray_ids length ({len(ray_ids)}) must match row count of A ({len(mat_a)})."
         )
 
+    # Step 1: compare the ranks to see if a unique solution exists
     analysis = analyze_system(mat_a, vec_b, tol=tol_val)
-    rank_a = analysis["rank_A"]
-    rank_aug = analysis["rank_augmented"]
-    sys_status = analysis["status"]
+    result: dict[str, object] = {
+        "status": analysis["status"],
+        "method": method,
+        "rank_A": analysis["rank_A"],
+        "rank_augmented": analysis["rank_augmented"],
+        "unknowns": unknowns,
+        "selected_ray_indices": [],
+        "selected_ray_ids": [],
+        "determinant": None,
+        "solution": None,
+        "image": None,
+        "residual_vector": None,
+        "residual_max": None,
+        "residual_ok": False,
+        "elapsed_ms": 0.0,
+    }
+    if result["status"] != "unique":
+        return result
 
-    if sys_status != "unique":
-        return {
-            "status": sys_status,
-            "method": method,
-            "rank_A": rank_a,
-            "rank_augmented": rank_aug,
-            "unknowns": unknowns,
-            "selected_ray_indices": [],
-            "selected_ray_ids": [],
-            "determinant": None,
-            "solution": None,
-            "image": None,
-            "residual_vector": None,
-            "residual_max": None,
-            "residual_ok": False,
-            "elapsed_ms": 0.0,
-        }
-
+    # Step 2: keep n independent equations, giving a square system S * x = c
     selected_indices, s_matrix, c_vector = select_independent_rows(mat_a, vec_b, tol=tol_val)
-    selected_labels = [ray_ids[i] for i in selected_indices] if ray_ids is not None else []
-    det_s = determinant(s_matrix, tol=tol_val)
+    result["selected_ray_indices"] = selected_indices
+    if ray_ids is not None:
+        result["selected_ray_ids"] = [ray_ids[i] for i in selected_indices]
+    result["determinant"] = determinant(s_matrix, tol=tol_val)
 
+    # Step 3: solve S * x = c with the chosen method
     start_time = time.perf_counter()
     if method == "gauss":
         solution = gaussian_solve(s_matrix, c_vector, tol=tol_val)
     else:
         inv_s = matrix_inverse(s_matrix, tol=tol_val)
-        c_col = [[val] for val in c_vector]
-        x_col = matrix_multiply(inv_s, c_col)
-        solution = [row[0] for row in x_col]
-    elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+        solution = matrix_vector_multiply(inv_s, c_vector)
+    result["elapsed_ms"] = (time.perf_counter() - start_time) * 1000.0
 
+    # Step 4: check the answer against all rays, including the unused ones
     residual_vector, residual_max = compute_residual(mat_a, solution, vec_b)
-    residual_ok = is_residual_acceptable(residual_max, vec_b)
+    result["residual_vector"] = residual_vector
+    result["residual_max"] = residual_max
+    result["residual_ok"] = is_residual_acceptable(residual_max, vec_b)
+    if not result["residual_ok"]:
+        result["status"] = "inconsistent"
+        return result
 
-    if not residual_ok:
-        return {
-            "status": "inconsistent",
-            "method": method,
-            "rank_A": rank_a,
-            "rank_augmented": rank_aug,
-            "unknowns": unknowns,
-            "selected_ray_indices": selected_indices,
-            "selected_ray_ids": selected_labels,
-            "determinant": det_s,
-            "solution": None,
-            "image": None,
-            "residual_vector": residual_vector,
-            "residual_max": residual_max,
-            "residual_ok": False,
-            "elapsed_ms": elapsed_ms,
-        }
+    # Step 5: accept the image only if every pixel is in the allowed range
+    result["solution"] = solution
+    if any(val < pixel_min - tol_val or val > pixel_max + tol_val for val in solution):
+        result["status"] = "out_of_range"
+        return result
 
-    out_of_range = any(
-        val < pixel_min - tol_val or val > pixel_max + tol_val
-        for val in solution
-    )
-    if out_of_range:
-        return {
-            "status": "out_of_range",
-            "method": method,
-            "rank_A": rank_a,
-            "rank_augmented": rank_aug,
-            "unknowns": unknowns,
-            "selected_ray_indices": selected_indices,
-            "selected_ray_ids": selected_labels,
-            "determinant": det_s,
-            "solution": solution,
-            "image": None,
-            "residual_vector": residual_vector,
-            "residual_max": residual_max,
-            "residual_ok": True,
-            "elapsed_ms": elapsed_ms,
-        }
-
-    image = unflatten_image(solution, size)
-    return {
-        "status": "unique",
-        "method": method,
-        "rank_A": rank_a,
-        "rank_augmented": rank_aug,
-        "unknowns": unknowns,
-        "selected_ray_indices": selected_indices,
-        "selected_ray_ids": selected_labels,
-        "determinant": det_s,
-        "solution": solution,
-        "image": image,
-        "residual_vector": residual_vector,
-        "residual_max": residual_max,
-        "residual_ok": True,
-        "elapsed_ms": elapsed_ms,
-    }
+    result["image"] = unflatten_image(solution, size)
+    return result
 
 
 def compare_methods(
@@ -299,7 +254,6 @@ def compare_methods(
     if gauss_res["solution"] is not None and inv_res["solution"] is not None:
         g_sol = gauss_res["solution"]
         i_sol = inv_res["solution"]
-        assert isinstance(g_sol, list) and isinstance(i_sol, list)
         max_diff = max(abs(a - c) for a, c in zip(g_sol, i_sol))
         agree = agree and (max_diff <= RESIDUAL_REL_TOL)
 

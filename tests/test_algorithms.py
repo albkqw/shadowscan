@@ -105,7 +105,7 @@ class TestLinearAlgebraAlgorithms(unittest.TestCase):
         self.assertMatrixAlmostEqual(product, identity_matrix(2))
 
     def test_T05_rank_and_zero_pivot_swap(self) -> None:
-        """T05: Row-column rays rank=3, adding D1 rank=4; solve [[0,1],[1,1]] x=[2,5] -> [3,2]"""
+        """T05: Row-column rays rank=3, adding D1 rank=4; solve [[0,1],[1,1]]x=[2,5] -> [3,2]"""
         incomplete = [
             [1, 1, 0, 0],
             [0, 0, 1, 1],
@@ -148,6 +148,12 @@ class TestLinearAlgebraAlgorithms(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             gaussian_solve([[True, 0], [0, 1]], [1, 1])  # booleans rejected
+
+        with self.assertRaises(ValueError):
+            matrix_multiply([[1e200]], [[1e200]])  # result overflows to infinity
+
+        with self.assertRaises(ValueError):
+            determinant([[10**400]])  # too large for a float
 
     def test_edge_cases_1x1_and_zero_matrix(self) -> None:
         """Edge cases: 1x1 matrix operations and zero-matrix rank"""

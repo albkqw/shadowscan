@@ -135,18 +135,16 @@ def _prompt_method() -> str:
     return "gauss" if choice == "1" else "inverse"
 
 
-def _prompt_preset(size: int) -> tuple[str, list[str]]:
-    """prompt for one of the named ray presets and return (preset_name, ray_ids)"""
+def _prompt_preset(size: int) -> list[str]:
+    """prompt for one of the named ray presets and return its ray IDs"""
     print(f"Select ray preset for {size}x{size} scanner:")
     for key, preset_name, desc in PRESET_MENU:
         rays = get_preset_rays(size, preset_name)
         print(f"  {key}. {desc}")
         print(f"     Rays ({len(rays)}): {', '.join(rays)}")
     choice = _prompt_choice("Preset [1-3]: ", {"1", "2", "3"})
-    for key, preset_name, desc in PRESET_MENU:
-        if choice == key:
-            return preset_name, get_preset_rays(size, preset_name)
-    raise RuntimeError("Unreachable preset selection.")
+    preset_name = PRESET_MENU[int(choice) - 1][1]
+    return get_preset_rays(size, preset_name)
 
 
 def _prompt_image(size: int) -> list[list[float]]:
@@ -207,7 +205,7 @@ def _prompt_manual_measurements(
         crossed = int(sum(row))
         desc = catalog[rid]["description"]
         print(
-            f"  {idx:>2}. {rid:<3} — {desc:<32} "
+            f"  {idx:>2}. {rid:<3} - {desc:<32} "
             f"[range 0..{int(PIXEL_MAX * crossed)}]"
         )
 
@@ -268,7 +266,7 @@ def run_individual_algorithms() -> None:
                 n = _prompt_positive_int("Size n of square matrix A (n x n): ")
                 mat_a = _prompt_matrix("A", n, n)
                 det_val = determinant(mat_a)
-                print(f"\ndet(A) = {format_number(det_val)}")
+                print(f"\ndet(A) = {format_number(det_val, tol=0.0)}")
 
             elif choice == "4":
                 n = _prompt_positive_int("Size n of square matrix A (n x n): ")
@@ -298,7 +296,7 @@ def run_scan_and_reconstruct() -> None:
     print("-" * 52)
     size = _prompt_size()
     image = _prompt_image(size)
-    preset_name, ray_ids = _prompt_preset(size)
+    ray_ids = _prompt_preset(size)
     method = _prompt_method()
 
     scan_matrix = build_scan_matrix(size, ray_ids)
@@ -324,7 +322,7 @@ def run_manual_reconstruction() -> None:
     print("RECONSTRUCT FROM MANUALLY ENTERED MEASUREMENTS")
     print("-" * 52)
     size = _prompt_size()
-    preset_name, ray_ids = _prompt_preset(size)
+    ray_ids = _prompt_preset(size)
     scan_matrix = build_scan_matrix(size, ray_ids)
     measurements = _prompt_manual_measurements(size, ray_ids, scan_matrix)
     method = _prompt_method()
@@ -408,7 +406,7 @@ def run_method_comparison() -> None:
     print("  2. Enter measurements manually")
     mode = _prompt_choice("Mode [1-2]: ", {"1", "2"})
 
-    preset_name, ray_ids = _prompt_preset(size)
+    ray_ids = _prompt_preset(size)
     scan_matrix = build_scan_matrix(size, ray_ids)
 
     reference_image: list[list[float]] | None = None
@@ -445,11 +443,11 @@ def run_automated_tests() -> None:
     )
 
 
-def main() -> None:
+def run_menu() -> None:
     """main console menu loop"""
     while True:
         print("\n" + "=" * 52)
-        print("SHADOWSCAN – IMAGE RECONSTRUCTION")
+        print("SHADOWSCAN - IMAGE RECONSTRUCTION")
         print("=" * 52)
         print(" 1. Run mathematical algorithms individually")
         print(" 2. Scan and reconstruct a user-defined image")
@@ -477,8 +475,13 @@ def main() -> None:
             run_automated_tests()
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """start the menu and exit cleanly on Ctrl+C or the Colab stop button"""
     try:
-        main()
+        run_menu()
     except (KeyboardInterrupt, EOFError):
         print("\nSession terminated. Goodbye!")
+
+
+if __name__ == "__main__":
+    main()

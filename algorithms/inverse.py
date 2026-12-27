@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Sequence
 
 from algorithms.matrix_operations import (
+    check_result,
     identity_matrix,
     validate_matrix,
     validate_tolerance,
@@ -13,7 +14,12 @@ def matrix_inverse(
     A: Sequence[Sequence[float]],
     tol: float = 1e-10,
 ) -> list[list[float]]:
-    """Compute the inverse ``A^-1`` of a square matrix using Gauss-Jordan elimination"""
+    """Compute the inverse ``A^-1`` of a square matrix using Gauss-Jordan elimination.
+
+    Row operations that turn A into I also turn I into A^-1, so we apply them
+    to both at once: [A | I] -> [I | A^-1].
+    Raises ValueError if A is singular (the inverse does not exist).
+    """
     tol_val = validate_tolerance(tol)
     mat_a = validate_matrix(A, name="A", require_square=True)
     n = len(mat_a)
@@ -23,6 +29,8 @@ def matrix_inverse(
     aug = [mat_a[i] + ident[i] for i in range(n)]
 
     for col in range(n):
+        # Partial pivoting: take the largest |value| in this column as the pivot.
+        # It avoids division by zero and keeps rounding errors small.
         pivot_row = col
         max_abs = abs(aug[col][col])
         for row in range(col + 1, n):
@@ -57,8 +65,9 @@ def matrix_inverse(
             for j in range(col + 1, 2 * n):
                 aug[row][j] -= factor * aug[col][j]
 
+    # The right half of the augmented matrix is now A^-1
     inverse: list[list[float]] = []
     for row in range(n):
-        inv_row = [0.0 if val == 0.0 else val for val in aug[row][n:]]
+        inv_row = [0.0 if val == 0.0 else check_result(val) for val in aug[row][n:]]
         inverse.append(inv_row)
     return inverse

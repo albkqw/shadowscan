@@ -76,6 +76,7 @@ From the project root directory:
 ```bash
 python3 main.py
 ```
+(On Windows use `python` instead of `python3`.)
 
 The console menu provides:
 1. **Run mathematical algorithms individually** (generic matrix/vector inputs for all 5 algorithms)
@@ -89,6 +90,21 @@ The console menu provides:
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+### Example inputs to try
+
+| Menu option | Choices | Measurements | Result |
+| :--- | :--- | :--- | :--- |
+| 3 | size 2, preset 2 | `5 4 7 3` | `UNIQUE`, image `[[3,2],[4,0]]` |
+| 3 | size 2, preset 1 | `5 4 7 2` | `UNDERDETERMINED` |
+| 3 | size 2, preset 1 | `5 4 7 3` | `INCONSISTENT` |
+| 3 | size 2, preset 2 | `0 2 3 0` | `OUT_OF_RANGE` |
+
+### Known limitation
+
+The zero-pivot tolerance `tol = 1e-10` is absolute, so it suits matrices with ordinary-sized
+numbers. For entries around `1e8` and larger, or `1e-10` and smaller, rounding can make the
+singularity check wrong; pass a different `tol` in that case.
 
 ---
 

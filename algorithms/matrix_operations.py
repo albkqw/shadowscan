@@ -6,12 +6,23 @@ from typing import Sequence
 
 def validate_number(value: object, name: str = "value") -> float:
     """Validate that a single value is a finite real number (excluding bool)"""
+    # bool is a subclass of int in Python, so True would silently become 1.0
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a real number, got {type(value).__name__}")
-    numeric = float(value)
+    try:
+        numeric = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{name} is too large") from exc
     if not math.isfinite(numeric):
         raise ValueError(f"{name} must be finite (no NaN or Infinity)")
     return 0.0 if numeric == 0.0 else numeric
+
+
+def check_result(value: float) -> float:
+    """Return a computed value, or raise ValueError if it overflowed to inf/nan"""
+    if not math.isfinite(value):
+        raise ValueError("Result is too large to compute (floating-point overflow)")
+    return value
 
 
 def validate_tolerance(tol: object) -> float:
@@ -102,7 +113,11 @@ def matrix_multiply(
     A: Sequence[Sequence[float]],
     B: Sequence[Sequence[float]],
 ) -> list[list[float]]:
-    """Multipliation of two matrices ``A`` (m x n) and ``B`` (n x k)"""
+    """Multiply matrices ``A`` (m x n) and ``B`` (n x k); the result is m x k.
+
+    Each entry is row i of A times column j of B:
+    C[i][j] = A[i][0]*B[0][j] + A[i][1]*B[1][j] + ... + A[i][n-1]*B[n-1][j]
+    """
     mat_a = validate_matrix(A, name="A")
     mat_b = validate_matrix(B, name="B")
 
@@ -124,7 +139,7 @@ def matrix_multiply(
             total = 0.0
             for t in range(cols_a):
                 total += mat_a[i][t] * mat_b[t][j]
-            row_c.append(total)
+            row_c.append(check_result(total))
         result.append(row_c)
     return result
 
@@ -133,7 +148,7 @@ def matrix_vector_multiply(
     A: Sequence[Sequence[float]],
     x: Sequence[float],
 ) -> list[float]:
-    """Computation the matrix-vector product ``A * x`` via ``matrix_multiply`` """
+    """Compute the matrix-vector product ``A * x`` via ``matrix_multiply`` """
     mat_a = validate_matrix(A, name="A")
     vec_x = validate_vector(x, name="x", expected_length=len(mat_a[0]))
     col_x = [[val] for val in vec_x]
