@@ -61,7 +61,8 @@ shadowscan/
 │   ├── test_reconstruction.py   # Unit tests for T06–T11, 2x2 & 3x3 pipelines
 │   └── results.md               # Recorded actual test outputs & explanations
 ├── README.md
-├── online_link.txt              # Link & instructions for online execution (Replit/Colab)
+├── ShadowScan_Colab.ipynb       # Ready-to-run Google Colab notebook
+├── online_link.txt              # Public Google Colab link & run instructions
 └── presentation.pdf             # 10-slide defense presentation
 ```
 
@@ -91,25 +92,18 @@ python3 -m unittest discover -s tests -v
 
 ---
 
-## 5. Online Execution (Replit / Google Colab)
+## 5. Online Execution (Google Colab)
 
-ShadowScan uses only the Python Standard Library, so it runs immediately in any online Python environment without installing packages.
+ShadowScan uses only the Python Standard Library, so it runs immediately in Google Colab without installing any third-party packages.
 
-### Replit
-1. Create a new **Python** Repl and upload the `shadowscan` files (`main.py`, `algorithms/`, `imaging/`, `tests/`).
-2. Click **Run** (or execute `python3 main.py` in the Shell tab).
-3. Run tests in the Shell tab with `python3 -m unittest discover -s tests -v`.
-4. Paste the public Repl URL into `online_link.txt` before creating the final submission ZIP.
+**Direct Google Colab Link:**  
+https://colab.research.google.com/github/albkqw/shadowscan/blob/main/ShadowScan_Colab.ipynb
 
-### Google Colab
-1. Upload the project folder to Colab (or unzip the submission archive into `/content/shadowscan`).
-2. Run in a cell:
-   ```python
-   %cd /content/shadowscan
-   !python3 -m unittest discover -s tests -v
-   !python3 main.py
-   ```
-3. Paste the shared Colab notebook URL into `online_link.txt`.
+### How to run
+1. Open the Google Colab link above (also saved in [`online_link.txt`](online_link.txt)).
+2. Run **Cell 1** to clone the repository into `/content/shadowscan`.
+3. Run **Cell 2** to execute all 16 automated unit tests (`python3 -m unittest discover -s tests -v`).
+4. Run **Cell 3** to launch the interactive console application (`main.main()`).
 
 ---
 
