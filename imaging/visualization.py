@@ -1,9 +1,5 @@
-"""Console formatting, ASCII grayscale rendering, and optional HTML/SVG export."""
-
 from __future__ import annotations
 
-from html import escape
-from pathlib import Path
 from typing import Sequence
 
 from imaging.reconstruction import compute_mae
@@ -13,12 +9,7 @@ GRAYSCALE_RAMP = " .:-=+*#%@"
 
 
 def format_number(value: float, tol: float = 1e-10, decimals: int = 4) -> str:
-    """Format a floating-point number without hiding real fractional values.
-
-    Tiny numerical deviations within ``tol`` of an integer are displayed cleanly
-    as that integer; genuine fractional values (e.g., 0.5, -0.5, 2.5) retain
-    their fractional representation.
-    """
+    """format a number with configurable precision and trim trailing zeros"""
     if abs(value) <= tol:
         return "0"
     nearest_int = round(value)
@@ -97,7 +88,7 @@ def format_diagnostics(
     reference_image: Sequence[Sequence[float]] | None = None,
     tol: float = 1e-10,
 ) -> str:
-    """Build a complete console diagnostic report for a reconstruction result."""
+    """format a reconstruction result as a diagnostic report for the console"""
     lines: list[str] = []
     status = str(result["status"])
     method = str(result["method"])
@@ -195,7 +186,7 @@ def format_comparison(
     reference_image: Sequence[Sequence[float]] | None = None,
     tol: float = 1e-10,
 ) -> str:
-    """Format a side-by-side diagnostic summary comparing Gaussian vs Inverse solvers."""
+    """format a side-by-side comparison of Gaussian elimination and the inverse matrix method"""
     gauss_res = comparison["gauss"]
     inv_res = comparison["inverse"]
     assert isinstance(gauss_res, dict) and isinstance(inv_res, dict)
@@ -266,78 +257,3 @@ def format_comparison(
         lines.append(format_image(g_img, show_ascii=True, tol=tol))
 
     return "\n".join(lines)
-
-
-def _image_to_svg(image: Sequence[Sequence[float]], title: str, cell_size: int = 72) -> str:
-    """Render a small grayscale image as inline SVG (0 = dark, 9 = white)."""
-    rows = len(image)
-    cols = len(image[0])
-    width = cols * cell_size
-    height = rows * cell_size
-    rects: list[str] = []
-    for r, row in enumerate(image):
-        for c, val in enumerate(row):
-            shade = int(round(max(0.0, min(9.0, val)) / 9.0 * 240)) + 15
-            text_color = "#111827" if shade > 140 else "#f9fafb"
-            x = c * cell_size
-            y = r * cell_size
-            rects.append(
-                f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
-                f'fill="rgb({shade},{shade},{shade})" stroke="#475569" stroke-width="1.5"/>'
-                f'<text x="{x + cell_size / 2}" y="{y + cell_size / 2 + 6}" '
-                f'text-anchor="middle" font-family="monospace" font-size="18" '
-                f'font-weight="700" fill="{text_color}">{escape(format_number(val))}</text>'
-            )
-    return (
-        f'<div class="card"><h3>{escape(title)}</h3>'
-        f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
-        + "".join(rects)
-        + "</svg></div>"
-    )
-
-
-def export_html_report(
-    result: dict[str, object],
-    measurements: Sequence[float],
-    ray_ids: Sequence[str] | None = None,
-    reference_image: Sequence[Sequence[float]] | None = None,
-    output_path: str | Path | None = None,
-) -> str:
-    """Generate a standalone HTML/SVG visualization report for a reconstruction."""
-    svg_blocks: list[str] = []
-    if result.get("image") is not None:
-        img = result["image"]
-        assert isinstance(img, list)
-        svg_blocks.append(_image_to_svg(img, "Reconstructed Image"))
-    if reference_image is not None:
-        svg_blocks.append(_image_to_svg(reference_image, "Ground-Truth Reference"))
-
-    diag_text = format_diagnostics(
-        result, measurements, ray_ids=ray_ids, reference_image=reference_image
-    )
-    html = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>ShadowScan Reconstruction Report</title>
-<style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-         background: #0f172a; color: #e2e8f0; margin: 2rem; }}
-  h1 {{ color: #38bdf8; margin-bottom: 0.25rem; }}
-  .grid {{ display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 1.5rem 0; }}
-  .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1rem 1.25rem; }}
-  .card h3 {{ margin-top: 0; color: #f8fafc; font-size: 1rem; }}
-  pre {{ background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-         padding: 1rem; overflow-x: auto; line-height: 1.45; }}
-</style>
-</head>
-<body>
-  <h1>ShadowScan &mdash; Algebraic Image Reconstruction</h1>
-  <div class="grid">{''.join(svg_blocks)}</div>
-  <pre>{escape(diag_text)}</pre>
-</body>
-</html>
-"""
-    if output_path is not None:
-        Path(output_path).write_text(html, encoding="utf-8")
-    return html

@@ -1,8 +1,6 @@
 # ShadowScan — Educational Algebraic Image Reconstruction Library
 
-**Course:** Python II — Final Exam Project  
 **Mathematical Topic:** Linear Algebra  
-**Dependencies:** Python 3.10+ Standard Library only (**zero** third-party math libraries — no NumPy, SciPy, SymPy, Pandas, or Matplotlib).
 
 ---
 
@@ -56,7 +54,7 @@ shadowscan/
 │   ├── __init__.py
 │   ├── scanner.py               # Ray presets (2x2 & 3x3), build_scan_matrix, scan
 │   ├── reconstruction.py        # analyze_system, select_independent_rows, reconstruct
-│   └── visualization.py         # Numeric & ASCII grayscale output + optional HTML/SVG
+│   └── visualization.py         # Numeric & ASCII grayscale output
 ├── tests/
 │   ├── __init__.py
 │   ├── test_algorithms.py       # Unit tests for T01–T05, T10 (math), edge cases
@@ -139,6 +137,6 @@ All **16 automated tests** pass (`python3 -m unittest discover -s tests -v`). Hi
 
 | Member | Primary Programming Contributions | Defense Focus |
 | :--- | :--- | :--- |
-| **Student 1** | `matrix_multiply`, `determinant`, ray presets & virtual scanner (`imaging/scanner.py`); tests T01, T03 | Explain `A x = b`, ray geometry, determinant & singularity |
-| **Student 2** | `gaussian_solve`, `matrix_rank`, independent-row selection & rank classification; tests T02, T05–T07 | Explain partial pivoting, rank diagnostics & missing-data ambiguity |
-| **Student 3** | `matrix_inverse`, reconstruction pipeline, console menu (`main.py`), validation & visualization; tests T04, T08–T11 | Explain Gauss–Jordan inversion, residuals, method comparison & live demo |
+| **Alibek** | `matrix_multiply`, `determinant`, ray presets & virtual scanner (`imaging/scanner.py`); tests T01, T03 | Explain `A x = b`, ray geometry, determinant & singularity |
+| **Batyr** | `gaussian_solve`, `matrix_rank`, independent-row selection & rank classification; tests T02, T05–T07 | Explain partial pivoting, rank diagnostics & missing-data ambiguity |
+| **Batyrlan** | `matrix_inverse`, reconstruction pipeline, console menu (`main.py`), validation & visualization; tests T04, T08–T11 | Explain Gauss–Jordan inversion, residuals, method comparison & live demo |

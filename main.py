@@ -1,14 +1,7 @@
-"""Interactive console interface for ShadowScan — Educational Image Reconstruction Lab.
-
-Contains user interaction, menu navigation, and input parsing only.
-All numerical computation is delegated to ``algorithms/`` and ``imaging/``.
-"""
-
 from __future__ import annotations
 
 import math
 import unittest
-from pathlib import Path
 
 from algorithms import (
     determinant,
@@ -24,7 +17,6 @@ from imaging import (
     REFERENCE_IMAGES,
     build_scan_matrix,
     compare_methods,
-    export_html_report,
     format_comparison,
     format_diagnostics,
     format_image,
@@ -39,14 +31,14 @@ from imaging import (
 )
 
 PRESET_MENU = (
-    ("1", "incomplete", "Incomplete (row + column rays only — rank deficient)"),
+    ("1", "incomplete", "Incomplete (row + column rays only - rank deficient)"),
     ("2", "full", "Full square system (exact independent ray set)"),
     ("3", "full_with_validation", "Full + validation ray (overdetermined consistency check)"),
 )
 
 
 def _parse_float_list(raw: str) -> list[float]:
-    """Parse a space- or comma-separated string into finite floats."""
+    """parse a space- or comma-separated string into finite floats"""
     cleaned = raw.replace(",", " ").strip()
     if not cleaned:
         raise ValueError("Input cannot be empty.")
@@ -73,7 +65,7 @@ def _prompt_choice(prompt: str, valid_choices: set[str]) -> str:
 
 
 def _prompt_positive_int(prompt: str, max_value: int = 20) -> int:
-    """prompt for a positive integer within [1, max_value]"""
+    """prompt positive integer within [1, max_value]"""
     while True:
         raw = input(prompt).strip()
         try:
@@ -87,7 +79,7 @@ def _prompt_positive_int(prompt: str, max_value: int = 20) -> int:
 
 
 def _prompt_matrix(name: str, rows: int, cols: int) -> list[list[float]]:
-    """Prompt row-by-row for a numeric matrix of exact shape ``rows x cols``."""
+    """prompt row-by-row for a numeric matrix of exact shape ``rows x cols``."""
     print(f"Enter matrix {name} ({rows}x{cols}), {cols} numbers per row (space-separated):")
     matrix: list[list[float]] = []
     for r in range(rows):
@@ -110,7 +102,7 @@ def _prompt_matrix(name: str, rows: int, cols: int) -> list[list[float]]:
 
 
 def _prompt_vector(name: str, length: int) -> list[float]:
-    """Prompt for a numeric vector of exact length."""
+    """prompt the vector of a given length"""
     while True:
         raw = input(f"Enter vector {name} ({length} space-separated numbers): ")
         try:
@@ -157,7 +149,7 @@ def _prompt_preset(size: int) -> tuple[str, list[str]]:
 
 
 def _prompt_image(size: int) -> list[list[float]]:
-    """Prompt for either the reference image or a custom user-defined image."""
+    """prompt the reference image or a user-defined image"""
     ref = REFERENCE_IMAGES[size]
     print(f"\nImage source for {size}x{size} grid (pixel intensities {PIXEL_MIN:g}..{PIXEL_MAX:g}):")
     print(f"  1. Use built-in {size}x{size} reference image")
@@ -207,7 +199,7 @@ def _prompt_manual_measurements(
     ray_ids: list[str],
     A: list[list[float]],
 ) -> list[float]:
-    """Prompt for manually entered ray measurements with per-ray bound validation."""
+    """prompt for manually entered ray measurements with per-ray bound validation"""
     catalog = RAY_DEFINITIONS[size]
     print("\nRay order and feasible measurement bounds:")
     for idx, (rid, row) in enumerate(zip(ray_ids, A), start=1):
@@ -227,34 +219,6 @@ def _prompt_manual_measurements(
             return validate_measurements(values, A)
         except ValueError as err:
             print(f"  [Invalid measurements] {err} Please try again.")
-
-
-def _offer_html_export(
-    result: dict[str, object],
-    measurements: list[float],
-    ray_ids: list[str],
-    reference_image: list[list[float]] | None = None,
-) -> None:
-    """Optionally save an HTML/SVG preview of the reconstruction."""
-    if result.get("image") is None:
-        return
-    answer = input("\nExport HTML/SVG grayscale preview to file? [y/N]: ").strip().lower()
-    if answer != "y":
-        return
-    default_path = Path("shadowscan_report.html")
-    raw_path = input(f"Output filename [{default_path}]: ").strip()
-    target = Path(raw_path) if raw_path else default_path
-    try:
-        export_html_report(
-            result,
-            measurements,
-            ray_ids=ray_ids,
-            reference_image=reference_image,
-            output_path=target,
-        )
-        print(f"Saved HTML report to {target.resolve()}")
-    except OSError as err:
-        print(f"  [File error] Could not save HTML report: {err}")
 
 
 # ---------------------------------------------------------------------------
@@ -351,16 +315,15 @@ def run_scan_and_reconstruct() -> None:
             reference_image=image,
         )
     )
-    _offer_html_export(result, measurements, ray_ids, reference_image=image)
 
 
 def run_manual_reconstruction() -> None:
-    """Option 3: Reconstruct an unknown image from manually entered ray sums."""
+    """option 3: Reconstruct an unknown image from manually entered ray sums."""
     print("\n" + "-" * 52)
     print("RECONSTRUCT FROM MANUALLY ENTERED MEASUREMENTS")
     print("-" * 52)
     size = _prompt_size()
-    _, ray_ids = _prompt_preset(size)
+    preset_name, ray_ids = _prompt_preset(size)
     scan_matrix = build_scan_matrix(size, ray_ids)
     measurements = _prompt_manual_measurements(size, ray_ids, scan_matrix)
     method = _prompt_method()
@@ -378,11 +341,10 @@ def run_manual_reconstruction() -> None:
             reference_image=None,
         )
     )
-    _offer_html_export(result, measurements, ray_ids, reference_image=None)
 
 
 def run_missing_data_challenge() -> None:
-    """Option 4: Demonstrate before-and-after effect of adding independent rays."""
+    """option 4: Demonstrate before-and-after effect of adding independent rays."""
     print("\n" + "-" * 52)
     print("MISSING-DATA CHALLENGE (BEFORE AND AFTER ADDING RAYS)")
     print("-" * 52)
@@ -435,7 +397,7 @@ def run_missing_data_challenge() -> None:
 
 
 def run_method_comparison() -> None:
-    """Option 5: Compare Gaussian elimination vs. inverse-matrix reconstruction."""
+    """option 5: Compare Gaussian elimination vs inverse-matrix reconstruction."""
     print("\n" + "-" * 52)
     print("COMPARE GAUSSIAN ELIMINATION AND INVERSE-MATRIX METHODS")
     print("-" * 52)
@@ -445,7 +407,7 @@ def run_method_comparison() -> None:
     print("  2. Enter measurements manually")
     mode = _prompt_choice("Mode [1-2]: ", {"1", "2"})
 
-    _, ray_ids = _prompt_preset(size)
+    preset_name, ray_ids = _prompt_preset(size)
     scan_matrix = build_scan_matrix(size, ray_ids)
 
     reference_image: list[list[float]] | None = None
@@ -468,7 +430,7 @@ def run_method_comparison() -> None:
 
 
 def run_automated_tests() -> None:
-    """Option 6: Run the project's unittest suite from inside the application."""
+    """option 6: Run the project's unittest suite from inside the application."""
     print("\n" + "=" * 56)
     print("RUNNING AUTOMATED TEST SUITE (tests/)")
     print("=" * 56)
@@ -486,7 +448,7 @@ def main() -> None:
     """main console menu loop"""
     while True:
         print("\n" + "=" * 52)
-        print("SHADOWSCAN – IMAGE RECONSTRUCTION LAB")
+        print("SHADOWSCAN – IMAGE RECONSTRUCTION")
         print("=" * 52)
         print(" 1. Run mathematical algorithms individually")
         print(" 2. Scan and reconstruct a user-defined image")

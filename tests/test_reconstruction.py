@@ -1,5 +1,3 @@
-"""Unit tests for virtual scanning, rank classification, and reconstruction (T06–T11)."""
-
 from __future__ import annotations
 
 import unittest
@@ -10,7 +8,6 @@ from imaging import (
     build_scan_matrix,
     compare_methods,
     compute_mae,
-    export_html_report,
     format_diagnostics,
     format_image,
     get_preset_rays,
@@ -22,7 +19,7 @@ from imaging import (
 
 
 class TestImageReconstruction(unittest.TestCase):
-    """Acceptance tests covering T06–T11 and 2x2 / 3x3 scanning pipelines."""
+    """acceptance tests covering T06–T11 and 2x2 / 3x3 scanning pipelines"""
 
     def assertVectorAlmostEqual(
         self,
@@ -45,7 +42,7 @@ class TestImageReconstruction(unittest.TestCase):
             self.assertVectorAlmostEqual(row_a, row_e, places=places)
 
     def test_T06_insufficient_data_underdetermined(self) -> None:
-        """T06: 2x2 rays R1,R2,C1,C2 with [5,4,7,2] -> underdetermined; ranks=3,3; no image."""
+        """T06: 2x2 rays R1,R2,C1,C2 with [5,4,7,2] -> underdetermined; ranks=3,3; no image"""
         rays = get_preset_rays(2, "incomplete")
         A = build_scan_matrix(2, rays)
         b = [5, 4, 7, 2]
@@ -65,7 +62,7 @@ class TestImageReconstruction(unittest.TestCase):
         self.assertIsNone(res["determinant"])
 
     def test_T07_inconsistent_data(self) -> None:
-        """T07: 2x2 rays R1,R2,C1,C2 with b=[5,4,7,3] -> inconsistent; ranks=3,4; no image."""
+        """T07: 2x2 rays R1,R2,C1,C2 with b=[5,4,7,3] -> inconsistent; ranks=3,4; no image"""
         rays = get_preset_rays(2, "incomplete")
         A = build_scan_matrix(2, rays)
         b = [5, 4, 7, 3]
@@ -81,7 +78,7 @@ class TestImageReconstruction(unittest.TestCase):
         self.assertIsNone(res["image"])
 
     def test_T08_overdetermined_2x2_recovery_both_methods(self) -> None:
-        """T08: All five 2x2 rays with b=[5,4,7,2,3] -> unique [3,2,4,0], residual~0, both agree."""
+        """T08: All five 2x2 rays with b=[5,4,7,2,3] -> unique [3,2,4,0], residual~0, both agree"""
         rays = get_preset_rays(2, "full_with_validation")
         A = build_scan_matrix(2, rays)
         b = [5, 4, 7, 2, 3]
@@ -103,7 +100,7 @@ class TestImageReconstruction(unittest.TestCase):
             self.assertAlmostEqual(compute_mae(res["image"], REFERENCE_IMAGES[2]), 0.0, places=10)
 
     def test_T09_3x3_reference_cross_image(self) -> None:
-        """T09: 3x3 nine-ray set -> det=-8, rank=9, cross image, residual~0, both agree."""
+        """T09: 3x3 nine-ray set -> det=-8, rank=9, cross image, residual~0, both agree"""
         rays = get_preset_rays(3, "full")
         A = build_scan_matrix(3, rays)
         b = scan(REFERENCE_IMAGES[3], A)
@@ -124,7 +121,7 @@ class TestImageReconstruction(unittest.TestCase):
             self.assertLess(res["residual_max"], 1e-10)
 
     def test_3x3_overdetermined_with_C3_validation_and_incomplete_rank5(self) -> None:
-        """Verify 3x3 incomplete preset has rank 5 and 10-ray preset validates C3=9."""
+        """verify 3x3 incomplete preset has rank 5 and 10-ray preset validates C3=9"""
         inc_rays = get_preset_rays(3, "incomplete")
         A_inc = build_scan_matrix(3, inc_rays)
         b_inc = scan(REFERENCE_IMAGES[3], A_inc)
@@ -148,7 +145,7 @@ class TestImageReconstruction(unittest.TestCase):
         self.assertEqual(res_bad["status"], "inconsistent")
 
     def test_T10_invalid_inputs_scanner_and_reconstruction(self) -> None:
-        """T10 (scanner subset): wrong measurement count, pixel > 9, out-of-range ray sum."""
+        """T10 (scanner subset): wrong measurement count, pixel > 9, out-of-range ray sum"""
         rays = get_preset_rays(2, "full")
         A = build_scan_matrix(2, rays)
 
@@ -177,7 +174,7 @@ class TestImageReconstruction(unittest.TestCase):
             reconstruct(A, [5, 4, 7, 3], size=2, method="qr")
 
     def test_T11_out_of_range_algebraic_solution(self) -> None:
-        """T11: 2x2 R1,R2,C1,D1 with b=[0,2,3,0] -> [0.5,-0.5,2.5,-0.5], rejected as image."""
+        """T11: 2x2 R1,R2,C1,D1 with b=[0,2,3,0] -> [0.5,-0.5,2.5,-0.5], rejected as image"""
         rays = get_preset_rays(2, "full")
         A = build_scan_matrix(2, rays)
         b = [0, 2, 3, 0]
@@ -199,8 +196,8 @@ class TestImageReconstruction(unittest.TestCase):
         self.assertIn("-0.5", report)
         self.assertNotIn("MAE", report)
 
-    def test_visualization_and_html_export(self) -> None:
-        """Verify text/ASCII image rendering and standalone HTML/SVG generation."""
+    def test_ascii_visualization(self) -> None:
+        """verify ASCII grayscale rendering"""
         rays = get_preset_rays(2, "full")
         A = build_scan_matrix(2, rays)
         b = scan(REFERENCE_IMAGES[2], A)
@@ -208,10 +205,6 @@ class TestImageReconstruction(unittest.TestCase):
 
         rendered = format_image(res["image"], show_ascii=True)
         self.assertIn("ASCII grayscale view", rendered)
-
-        html = export_html_report(res, b, ray_ids=rays, reference_image=REFERENCE_IMAGES[2])
-        self.assertIn("<svg", html)
-        self.assertIn("ShadowScan", html)
 
 
 if __name__ == "__main__":

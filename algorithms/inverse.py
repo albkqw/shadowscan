@@ -1,5 +1,3 @@
-"""Matrix inversion via Gauss-Jordan elimination with partial pivoting."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -15,22 +13,7 @@ def matrix_inverse(
     A: Sequence[Sequence[float]],
     tol: float = 1e-10,
 ) -> list[list[float]]:
-    """Compute the inverse ``A^-1`` of a square matrix using Gauss-Jordan elimination.
-
-    Forms the augmented matrix ``[A | I]`` and applies row operations with
-    partial pivoting until the left block becomes ``I``, leaving ``A^-1`` in
-    the right block. Does not mutate ``A``.
-
-    Args:
-        A: Square ``n x n`` matrix.
-        tol: Threshold below which a pivot magnitude is treated as zero.
-
-    Returns:
-        Inverse matrix ``A^-1`` of shape ``n x n`` as ``list[list[float]]``.
-
-    Raises:
-        ValueError: If ``A`` is not square, invalid, or singular/nearly singular.
-    """
+    """Compute the inverse ``A^-1`` of a square matrix using Gauss-Jordan elimination"""
     tol_val = validate_tolerance(tol)
     mat_a = validate_matrix(A, name="A", require_square=True)
     n = len(mat_a)

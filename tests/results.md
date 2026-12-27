@@ -4,8 +4,7 @@
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-
-**Environment:** Python 3.12 (Standard Library only; no external numerical packages)  
+ 
 **Overall Result:** 16/16 unit tests **PASSED** (`OK`, 0 failures, 0 errors).
 
 ## Acceptance Test Matrix (T01–T11)
@@ -30,4 +29,4 @@ python3 -m unittest discover -s tests -v
 - **1×1 and zero-matrix edge cases:** `determinant([[7]]) == 7`, `matrix_inverse([[4]]) == [[0.25]]`, `matrix_rank(zero_2x3) == 0`.
 - **Input validation edge cases:** Ragged matrices, empty matrices, `NaN`/`Inf`, and Python `bool` entries (`True`/`False`) are explicitly rejected.
 - **3×3 incomplete & 10-ray validation preset:** Confirms 3×3 row+column preset has `rank = 5`, 10-ray preset checks extra `C3 = 9` ray, and perturbing `C3 = 10` triggers `inconsistent`.
-- **Visualization & HTML/SVG export:** Verifies ASCII grayscale formatting and standalone HTML/SVG report output.
+- **Visualization:** Verifies ASCII grayscale formatting.

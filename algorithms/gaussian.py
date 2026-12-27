@@ -1,5 +1,3 @@
-"""Gaussian elimination with partial pivoting and back substitution."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -17,24 +15,7 @@ def gaussian_solve(
     b: Sequence[float],
     tol: float = 1e-10,
 ) -> list[float]:
-    """Solve a square linear system ``A * x = b`` via Gaussian elimination.
-
-    Uses partial pivoting during forward elimination to improve numerical
-    stability and handle zero pivots, followed by back substitution. Does not
-    mutate ``A`` or ``b``.
-
-    Args:
-        A: Nonsingular square ``n x n`` coefficient matrix.
-        b: Right-hand side vector of length ``n``.
-        tol: Threshold below which a pivot magnitude is treated as zero.
-
-    Returns:
-        Unique solution vector ``x`` of length ``n`` as ``list[float]``.
-
-    Raises:
-        ValueError: If ``A`` is not square, ``b`` has incompatible length,
-            entries are invalid, or ``A`` is singular/nearly singular.
-    """
+    """Solve a square linear system ``A * x = b`` via Gaussian elimination"""
     tol_val = validate_tolerance(tol)
     mat_a = validate_matrix(A, name="A", require_square=True)
     n = len(mat_a)

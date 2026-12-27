@@ -1,5 +1,3 @@
-"""System diagnostics, independent-row selection, and algebraic image reconstruction."""
-
 from __future__ import annotations
 
 import time
@@ -34,15 +32,6 @@ def analyze_system(
       * ``ra > r``  -> ``"inconsistent"``
       * ``ra == r < n`` -> ``"underdetermined"``
       * ``ra == r == n`` -> ``"unique"``
-
-    Args:
-        A: ``m x n`` scan/coefficient matrix.
-        b: Measurement vector of length ``m``.
-        tol: Numerical pivot tolerance.
-
-    Returns:
-        Dictionary with keys ``status``, ``rank_A``, ``rank_augmented``,
-        ``equations``, and ``unknowns``.
     """
     tol_val = validate_tolerance(tol)
     mat_a = validate_matrix(A, name="A")
@@ -75,20 +64,7 @@ def select_independent_rows(
     b: Sequence[float],
     tol: float = 1e-10,
 ) -> tuple[list[int], list[list[float]], list[float]]:
-    """Select linearly independent rows from ``A`` in order using rank increments.
-
-    Iterates through rows of ``A`` and keeps a row only when appending it
-    strictly increases the rank of the selected subset.
-
-    Args:
-        A: ``m x n`` matrix.
-        b: Vector of length ``m``.
-        tol: Numerical pivot tolerance.
-
-    Returns:
-        Tuple ``(selected_indices, S, c)`` where ``S`` consists of the chosen
-        rows of ``A`` and ``c`` contains the corresponding entries of ``b``.
-    """
+    """Select linearly independent rows from ``A`` in order using rank increments"""
     tol_val = validate_tolerance(tol)
     mat_a = validate_matrix(A, name="A")
     vec_b = validate_vector(b, name="b", expected_length=len(mat_a))
@@ -179,28 +155,9 @@ def reconstruct(
     Performs rank diagnostics, selects ``n = size^2`` independent equations when
     a unique solution exists, solves ``S * x = c`` via either Gaussian
     elimination (``method='gauss'``) or inverse multiplication
-    (``method='inverse'``), validates residuals against all rows of ``A``, and
-    checks pixel intensity bounds without clipping or hiding errors.
+    (``method='inverse'``), validates residuals against all rows of ``A`` and
+    checks pixel intensity bounds without clipping or hiding errors
 
-    Args:
-        A: ``m x (size^2)`` scan matrix.
-        b: Measurement vector of length ``m``.
-        size: Grid dimension ``N`` (so ``N^2`` unknowns).
-        method: ``"gauss"`` or ``"inverse"``.
-        tol: Numerical pivot tolerance.
-        pixel_min: Minimum valid pixel intensity (default 0.0).
-        pixel_max: Maximum valid pixel intensity (default 9.0).
-        ray_ids: Optional list of ray labels matching the rows of ``A``.
-
-    Returns:
-        Diagnostic result dictionary with keys:
-        ``status``, ``method``, ``rank_A``, ``rank_augmented``, ``unknowns``,
-        ``selected_ray_indices``, ``selected_ray_ids``, ``determinant``,
-        ``solution``, ``image``, ``residual_vector``, ``residual_max``,
-        ``residual_ok``, and ``elapsed_ms``.
-
-    Raises:
-        ValueError: If inputs have invalid shapes/types or ``method`` is unknown.
     """
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise ValueError("size must be a positive integer.")
@@ -329,11 +286,7 @@ def compare_methods(
     pixel_max: float = PIXEL_MAX,
     ray_ids: Sequence[str] | None = None,
 ) -> dict[str, object]:
-    """Run both Gaussian elimination and inverse-matrix reconstruction on ``(A, b)``.
-
-    Both solvers receive the exact same independent square subsystem selected
-    from ``(A, b)``.
-    """
+    """Run both Gaussian elimination and inverse-matrix reconstruction on ``(A, b)``"""
     gauss_res = reconstruct(
         A, b, size, method="gauss", tol=tol, pixel_min=pixel_min, pixel_max=pixel_max, ray_ids=ray_ids
     )

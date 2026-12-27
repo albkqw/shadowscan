@@ -1,5 +1,3 @@
-"""Virtual line-ray scanner, ray presets, and image/measurement validation."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -77,7 +75,7 @@ REFERENCE_IMAGES: dict[int, list[list[float]]] = {
 
 
 def validate_size(size: object) -> int:
-    """Validate that an image grid size is supported (2 or 3)."""
+    """validate that an image grid size is supported (2 or 3)"""
     if isinstance(size, bool) or not isinstance(size, int):
         raise ValueError(f"Image size must be an integer (2 or 3), got {type(size).__name__}.")
     if size not in SUPPORTED_SIZES:
@@ -93,21 +91,7 @@ def validate_image(
     pixel_min: float = PIXEL_MIN,
     pixel_max: float = PIXEL_MAX,
 ) -> list[list[float]]:
-    """Validate an N x N grayscale image with pixel intensities in [pixel_min, pixel_max].
-
-    Args:
-        image: 2D sequence of pixel intensities.
-        size: Optional required dimension N (2 or 3). If omitted, inferred from ``image``.
-        pixel_min: Minimum allowed pixel intensity (default 0.0).
-        pixel_max: Maximum allowed pixel intensity (default 9.0).
-
-    Returns:
-        A deep ``list[list[float]]`` copy of the validated image.
-
-    Raises:
-        ValueError: If shape is unsupported, mismatched, non-square, or any pixel
-            is non-finite or outside ``[pixel_min, pixel_max]``.
-    """
+    """Validate an N x N grayscale image with pixel intensities in [pixel_min, pixel_max]"""
     mat = validate_matrix(image, name="image", require_square=True)
     n = len(mat)
     if size is not None:
@@ -129,13 +113,13 @@ def validate_image(
 
 
 def flatten_image(image: Sequence[Sequence[float]], size: int | None = None) -> list[float]:
-    """Flatten an N x N image in row-major order into a vector of length N^2."""
+    """flatten an N x N image in row-major order into a vector of length N^2"""
     validated = validate_image(image, size=size)
     return [pixel for row in validated for pixel in row]
 
 
 def unflatten_image(vector: Sequence[float], size: int) -> list[list[float]]:
-    """Reshape a row-major vector of length ``size * size`` into a ``size x size`` matrix."""
+    """reshape a row-major vector of length ``size * size`` into a ``size x size`` matrix"""
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise ValueError("size must be a positive integer.")
     vec = validate_vector(vector, name="vector", expected_length=size * size)
@@ -143,7 +127,7 @@ def unflatten_image(vector: Sequence[float], size: int) -> list[list[float]]:
 
 
 def get_preset_rays(size: int, preset_name: str) -> list[str]:
-    """Return a copy of the ray ID list for a named preset."""
+    """return a copy of the ray ID list for a named preset"""
     n = validate_size(size)
     presets = RAY_PRESETS[n]
     if preset_name not in presets:
@@ -155,22 +139,7 @@ def get_preset_rays(size: int, preset_name: str) -> list[str]:
 
 
 def build_scan_matrix(size: int, ray_ids: Sequence[str]) -> list[list[float]]:
-    """Build the binary measurement matrix ``A`` for the given grid size and rays.
-
-    Each row corresponds to one ray in ``ray_ids`` and contains ``1.0`` at the
-    row-major pixel indices crossed by that ray and ``0.0`` elsewhere.
-
-    Args:
-        size: Grid dimension (2 or 3).
-        ray_ids: Nonempty sequence of ray identifiers defined for ``size``.
-
-    Returns:
-        ``m x (size^2)`` scan matrix ``A``.
-
-    Raises:
-        ValueError: If ``size`` is unsupported, ``ray_ids`` is empty, or any
-            ray ID is unknown.
-    """
+    """build a binary scan matrix with one row per ray and one column per pixel"""
     n = validate_size(size)
     if not isinstance(ray_ids, (list, tuple)) or len(ray_ids) == 0:
         raise ValueError("ray_ids must be a nonempty sequence of ray identifiers")
@@ -196,18 +165,7 @@ def build_scan_matrix(size: int, ray_ids: Sequence[str]) -> list[list[float]]:
 
 
 def scan(image: Sequence[Sequence[float]], A: Sequence[Sequence[float]]) -> list[float]:
-    """Simulate virtual scanner measurements ``b = A * x`` from a hidden image.
-
-    Args:
-        image: Valid ``N x N`` image with intensities in ``[0, 9]``.
-        A: Scan matrix with ``N^2`` columns.
-
-    Returns:
-        Measurement vector ``b`` of length ``len(A)``.
-
-    Raises:
-        ValueError: If ``image`` or ``A`` is invalid or dimensions do not match.
-    """
+    """compute the sum of pixel values along each ray in the scan matrix"""
     validated_image = validate_image(image)
     mat_a = validate_matrix(A, name="A")
     x = [pixel for row in validated_image for pixel in row]
@@ -225,24 +183,7 @@ def validate_measurements(
     pixel_min: float = PIXEL_MIN,
     pixel_max: float = PIXEL_MAX,
 ) -> list[float]:
-    """Validate manually entered ray measurements against scan matrix ``A``.
-
-    Checks that there is exactly one finite measurement per row of ``A``, and
-    that for each ray crossing ``L`` pixels the sum lies in ``[L*min, L*max]``.
-
-    Args:
-        measurements: Entered measurement vector ``b``.
-        A: Scan matrix of shape ``m x n`` with non-negative weights.
-        pixel_min: Minimum allowed pixel intensity (default 0.0).
-        pixel_max: Maximum allowed pixel intensity (default 9.0).
-
-    Returns:
-        Fresh validated ``list[float]`` copy of ``measurements``.
-
-    Raises:
-        ValueError: If measurement count mismatches ``len(A)`` or any value is
-            non-finite or outside the physically feasible ray-sum bounds.
-    """
+    """validate manually entered ray measurements against scan matrix ``A``"""
     mat_a = validate_matrix(A, name="A")
     vec_b = validate_vector(measurements, name="measurements", expected_length=len(mat_a))
 

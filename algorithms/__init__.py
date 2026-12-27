@@ -1,5 +1,3 @@
-"""Core linear algebra algorithms implemented from scratch for ShadowScan."""
-
 from algorithms.determinant import determinant
 from algorithms.gaussian import gaussian_solve
 from algorithms.inverse import matrix_inverse

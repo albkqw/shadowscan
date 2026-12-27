@@ -1,5 +1,3 @@
-"""Virtual ray scanner, algebraic image reconstruction, and console/HTML visualization."""
-
 from imaging.reconstruction import (
     analyze_system,
     compare_methods,
@@ -26,7 +24,6 @@ from imaging.scanner import (
     validate_size,
 )
 from imaging.visualization import (
-    export_html_report,
     format_comparison,
     format_diagnostics,
     format_image,
@@ -63,5 +60,4 @@ __all__ = [
     "format_image",
     "format_diagnostics",
     "format_comparison",
-    "export_html_report",
 ]

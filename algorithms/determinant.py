@@ -1,5 +1,3 @@
-"""Matrix determinant via row elimination with partial pivoting."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -8,22 +6,7 @@ from algorithms.matrix_operations import validate_matrix, validate_tolerance
 
 
 def determinant(A: Sequence[Sequence[float]], tol: float = 1e-10) -> float:
-    """Calculate the determinant of a square matrix ``A``.
-
-    Reduces a copy of ``A`` to upper-triangular form using partial pivoting,
-    counting row swaps. The determinant is ``(-1)^swaps * prod(U[i][i])``.
-    Returns ``0.0`` if any pivot has magnitude ``<= tol``.
-
-    Args:
-        A: Square ``n x n`` matrix.
-        tol: Threshold below which a pivot is treated as zero.
-
-    Returns:
-        Determinant of ``A`` as a ``float``.
-
-    Raises:
-        ValueError: If ``A`` is not a valid square matrix or ``tol`` is invalid.
-    """
+    """the determinant of a square matrix A"""
     tol_val = validate_tolerance(tol)
     upper = validate_matrix(A, name="A", require_square=True)
     n = len(upper)
